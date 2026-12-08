@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diogo Machado: data science for science policy</title>
+<meta name="description" content="Diogo Machado, Partner and Head of the Data Science Unit at Technopolis Group and Research Scholar at KU Leuven. Data and AI methods for research funding evaluation, the economics of science and metascience.">
+<meta property="og:title" content="Diogo Machado">
+<meta property="og:description" content="Data and AI methods for research funding evaluation and science policy.">
+<meta property="og:type" content="profile">
+<meta property="og:image" content="https://tgdtm.github.io/photo.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%233F8573'/%3E%3Cpath d='M5 27V14h5v8h8v5z' fill='%23fff'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23D7352D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,300;0,400;0,600;0,700;0,900;1,300&display=swap" rel="stylesheet">
+<style>
+  /* Palette and type follow Technopolis Group's site: Mulish (formerly Muli),
+     black on white, one accent colour from the TG palette, green hero band, light grey panels. */
+  :root {
+    --black: #000000;
+    --text: #212121;
+    --grey: #6B6B6B;
+    --rule: #DCDCDC;
+    --panel: #F4F4F4;
+    --white: #FFFFFF;
+    --accent: #D7352D;   /* bars, dots, lines */
+    --ink: #D7352D;      /* accent used for text: links, years */
+    --ink-hover: #B02A23;
+    --novel: #D7352D;    /* highlighted points in the hero map */
+    --green: #3F8573;
+    --font: "Mulish", "Muli", "Helvetica Neue", Arial, sans-serif;
+    --measure: 68ch;
+    --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--white); color: var(--text); font-family: var(--font); font-weight: 400; font-size: 1.0625rem; line-height: 1.6; }
+  a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  a:hover { color: var(--ink-hover); text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--black); color: var(--white); padding: .5rem 1rem; z-index: 20; }
+  .skip:focus { left: 1rem; top: 1rem; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    height: 4rem; padding: 0 var(--gutter);
+    background: var(--white); border-bottom: 1px solid var(--rule);
+  }
+  .wordmark { font-weight: 900; font-size: 1.15rem; color: var(--black); letter-spacing: -0.01em; }
+  .wordmark:hover { color: var(--black); text-decoration: none; }
+  .wordmark span { color: var(--ink); }
+  .topnav { display: flex; gap: clamp(1rem, 2.5vw, 2rem); list-style: none; margin: 0; padding: 0; }
+  .topnav a { color: var(--black); font-weight: 700; font-size: .95rem; }
+  .topnav a:hover { color: var(--ink); text-decoration: none; }
+
+  /* ---------- Hero: green band with the embedding map ---------- */
+  .hero { position: relative; background: var(--green); color: var(--white); overflow: hidden; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero-inner {
+    position: relative; z-index: 1;
+    min-height: min(78vh, 640px);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 4rem var(--gutter) 5rem calc(var(--gutter) + clamp(3rem, 8vw, 7rem));
+    max-width: 60rem;
+  }
+  .hero h1 { font-weight: 900; font-size: clamp(2.75rem, 7vw, 5.25rem); line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 1.25rem; }
+  .hero .lede { font-weight: 600; font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.4; max-width: 30ch; margin: 0 0 1.5rem; }
+  .roles { list-style: none; margin: 0 0 2rem; padding: 0; font-size: 1rem; line-height: 1.5; }
+  .roles li + li { margin-top: .25rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+  .actions a {
+    display: inline-block; padding: .6rem 1.1rem; border-radius: 3px;
+    font-weight: 700; font-size: .95rem; color: var(--white);
+    border: 2px solid var(--white); background: transparent;
+  }
+  .actions a:hover { background: var(--white); color: var(--black); text-decoration: none; }
+  .actions a.primary { background: var(--ink); border-color: var(--ink); color: var(--white); }
+  .actions a.primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); color: var(--white); }
+  /* White corner brackets, as on the Technopolis banners */
+  .bracket { position: absolute; left: 0; bottom: 0; width: clamp(4.5rem, 9vw, 7.5rem); height: clamp(4.5rem, 9vw, 7.5rem); z-index: 1; pointer-events: none; }
+  .bracket::before, .bracket::after { content: ""; position: absolute; border-top: clamp(10px, 1.4vw, 18px) solid var(--white); border-left: clamp(10px, 1.4vw, 18px) solid var(--white); }
+  .bracket::before { left: 0; top: 0; width: 100%; height: 100%; }
+  .bracket::after { left: 42%; top: 42%; width: 58%; height: 58%; }
+  .hero-note {
+    position: absolute; left: calc(var(--gutter) + clamp(3rem, 8vw, 7rem)); bottom: 1.5rem; z-index: 1;
+    max-width: 32ch; margin: 0; font-size: .8rem; line-height: 1.45; color: var(--white); opacity: .9;
+  }
+  .dot { display: inline-block; width: .65em; height: .65em; border-radius: 50%; background: var(--novel); border: 1.5px solid var(--white); vertical-align: -0.05em; margin-right: .2em; }
+
+  /* ---------- Layout with side menu ---------- */
+  .layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 5rem); padding: 0 var(--gutter); }
+  .sidemenu { position: sticky; top: 6.5rem; align-self: start; margin-top: 4.5rem; }
+  .sidemenu ol { list-style: none; margin: 0; padding: 0; position: relative; }
+  .sidemenu ol::before { content: ""; position: absolute; left: 6px; top: .8rem; bottom: .8rem; width: 1px; background: var(--accent); }
+  .sidemenu li { position: relative; padding: .35rem 0 .35rem 1.6rem; }
+  .sidemenu li::before {
+    content: ""; position: absolute; left: 0; top: .7rem; width: 13px; height: 13px; border-radius: 50%;
+    background: var(--white); border: 2px solid var(--accent); box-sizing: border-box;
+  }
+  .sidemenu li.active::before { background: var(--accent); }
+  .sidemenu a { color: var(--black); font-weight: 300; font-size: .95rem; }
+  .sidemenu li.active a { font-weight: 700; }
+  .sidemenu a:hover { color: var(--ink); text-decoration: none; }
+
+  main { min-width: 0; }
+  section { padding: 4.5rem 0 1rem; max-width: 56rem; }
+  section > h2 {
+    display: inline-block; position: relative;
+    font-weight: 900; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; color: var(--black);
+    margin: 0 0 2.25rem; padding-bottom: 1.1rem;
+  }
+  section > h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; min-width: 6rem; height: 8px; background: var(--accent); }
+  .body p { margin: 0 0 1.1rem; max-width: var(--measure); }
+  .body .lead { font-weight: 300; font-size: clamp(1.2rem, 2vw, 1.4rem); line-height: 1.5; color: var(--black); }
+
+  .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .theme { background: var(--panel); padding: 1.5rem 1.5rem 1.75rem; border-top: 4px solid var(--accent); }
+  .theme h3 { font-weight: 900; font-size: 1.15rem; line-height: 1.3; color: var(--black); margin: 0 0 .6rem; }
+  .theme p { margin: 0; font-size: .98rem; }
+
+  h3.group { font-weight: 700; font-size: 1.2rem; color: var(--black); margin: 2.5rem 0 .5rem; }
+  h3.group:first-child { margin-top: 0; }
+  .works { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+  .works li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+  .yr { font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .works .t { display: block; font-weight: 700; font-size: 1.05rem; line-height: 1.4; color: var(--black); }
+  /* Linked titles: green, underlined, with an "opens elsewhere" icon */
+  .works a.t {
+    display: inline; color: var(--ink);
+    text-decoration: underline; text-decoration-thickness: 2px;
+    text-decoration-color: rgba(215, 53, 45, .4); text-underline-offset: 4px;
+  }
+  .works a.t:hover { color: var(--ink-hover); text-decoration-color: currentColor; }
+  .works a.t::after {
+    content: ""; display: inline-block; width: .78em; height: .78em; margin-left: .35em; vertical-align: -0.02em;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9 1h6v6h-2V4.4L7.7 9.7 6.3 8.3 11.6 3H9z M2 3h5v2H4v7h7V9h2v5H2z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9 1h6v6h-2V4.4L7.7 9.7 6.3 8.3 11.6 3H9z M2 3h5v2H4v7h7V9h2v5H2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .works a.t + .m { margin-top: .35rem; }
+  .works .src { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(215, 53, 45, .4); text-underline-offset: 3px; }
+  .works .src:hover { color: var(--ink-hover); text-decoration-color: currentColor; }
+  .works .m { display: block; margin-top: .2rem; font-size: .9rem; color: var(--grey); }
+  .more { margin-top: 1.5rem; }
+
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 1.75rem; position: relative; max-width: var(--measure); }
+  .timeline::before { content: ""; position: absolute; left: 6px; top: .6rem; bottom: .6rem; width: 1px; background: var(--accent); }
+  .timeline li { position: relative; padding-bottom: 1.75rem; }
+  .timeline li:last-child { padding-bottom: 0; }
+  .timeline li::before {
+    content: ""; position: absolute; left: -1.75rem; top: .35rem; width: 13px; height: 13px; border-radius: 50%;
+    background: var(--white); border: 2px solid var(--accent); box-sizing: border-box;
+  }
+  .timeline li.now::before { background: var(--accent); }
+  .when { display: block; font-weight: 900; font-size: .9rem; color: var(--ink); }
+  .what { display: block; font-weight: 700; font-size: 1.1rem; color: var(--black); }
+  .where { display: block; color: var(--grey); }
+
+
+
+
+  /* About with portrait */
+  .about { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: clamp(1.5rem, 3.5vw, 3rem); align-items: start; }
+  .portrait { position: relative; margin: .4rem 0 0 .75rem; }
+  .portrait::before { content: ""; position: absolute; left: -.75rem; bottom: -.75rem; width: 55%; height: 55%;
+    border-left: 8px solid var(--accent); border-bottom: 8px solid var(--accent); }
+  .portrait img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  @media (max-width: 640px) { .about { grid-template-columns: 1fr; } .portrait { width: 10rem; } }
+  /* Featured story */
+  .feature {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center;
+    background: var(--panel); border-top: 4px solid var(--accent); padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  }
+  .feature-kicker { font-weight: 700; font-size: .9rem; color: var(--ink); margin: 0 0 .6rem; }
+  .feature h3 { font-weight: 900; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.15; letter-spacing: -0.015em; color: var(--black); margin: 0 0 1rem; }
+  .feature-text > p { margin: 0 0 1.25rem; max-width: 58ch; }
+  .feature-stats { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; margin: 0 0 1.75rem; }
+  .feature-stats p { margin: 0; }
+  .feature-stats b { display: block; font-weight: 900; font-size: 1.9rem; line-height: 1.1; color: var(--ink); }
+  .feature-stats span { display: block; font-size: .9rem; line-height: 1.4; color: var(--grey); max-width: 30ch; }
+  .feature-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .btn-primary, .btn-secondary { display: inline-block; padding: .7rem 1.2rem; border-radius: 3px; font-weight: 700; font-size: .95rem; border: 2px solid var(--ink); }
+  .btn-primary { background: var(--ink); color: var(--white); }
+  .btn-primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); color: var(--white); text-decoration: none; }
+  .btn-secondary { background: transparent; color: var(--ink); }
+  .btn-secondary:hover { background: var(--white); color: var(--ink-hover); text-decoration: none; }
+  .feature-art { margin: 0; }
+  .cohort { display: block; width: 100%; height: auto; }
+  .feature-art figcaption { display: grid; grid-template-columns: 1fr; gap: .35rem 1rem; margin-top: .9rem; font-size: .8rem; line-height: 1.35; color: var(--grey); }
+  .feature-art figcaption i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .4rem; vertical-align: -0.05em; }
+  @media (max-width: 960px) { .feature { grid-template-columns: 1fr; } .feature-art { order: -1; max-width: 26rem; } }
+  @media (max-width: 480px) { .feature-stats { grid-template-columns: 1fr; gap: 1rem; } }
+  .intro { color: var(--grey); }
+  h3.period { font-weight: 900; font-size: 1.35rem; color: var(--ink); margin: 2.25rem 0 .25rem; }
+  .body > h3.period:nth-of-type(1) { margin-top: 1.5rem; }
+  .assign { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+  .assign li { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+  .assign .t { display: block; font-weight: 700; font-size: 1.05rem; line-height: 1.4; color: var(--black); }
+  .assign .m { display: block; margin-top: .15rem; color: var(--text); font-size: .95rem; }
+  .assign .role { display: block; margin-top: .15rem; color: var(--grey); font-size: .9rem; font-style: italic; }
+  .timeline .where { color: var(--text); margin-top: .15rem; }
+
+  .contact { background: var(--panel); padding: 2rem; max-width: var(--measure); }
+  .contact p:last-child { margin-bottom: 0; }
+
+  footer { margin-top: 5rem; background: var(--black); color: var(--white); padding: 2.5rem var(--gutter); font-size: .9rem; }
+  footer p { margin: 0; }
+  footer a { color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 960px) {
+    .themes { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidemenu { display: none; }
+    .topnav { display: none; }
+    .hero { display: flex; flex-direction: column; }
+    .hero-inner { min-height: 0; padding: 3rem var(--gutter) 1.5rem; }
+    .hero canvas { position: relative; inset: auto; height: 220px; }
+    .hero-note { position: relative; left: auto; bottom: auto; padding: .25rem var(--gutter) 1.5rem calc(var(--gutter) + 5.5rem); max-width: none; }
+    section { padding-top: 3.5rem; }
+  }
+  @media (max-width: 480px) {
+    .works li { grid-template-columns: 1fr; gap: .15rem; }
+        .contact { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#about">Skip to content</a>
+
+<header class="topbar">
+  <a class="wordmark" href="#top">Diogo Machado<span>.</span></a>
+  <ul class="topnav">
+    <li><a href="#featured">Featured</a></li>
+    <li><a href="#assignments">Assignments</a></li>
+    <li><a href="#publications">Publications</a></li>
+    <li><a href="#talks">Conferences</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</header>
+
+<div class="hero" id="top">
+  <div class="hero-inner">
+    <h1>Diogo Machado</h1>
+    <p class="lede">I build data and AI methods that help funders and governments see what research funding actually changes.</p>
+    <ul class="roles">
+      <li>Partner and Head of the Data Science Unit, Technopolis Group</li>
+    </ul>
+    <ul class="actions">
+      <li><a class="primary" href="mailto:diogo.machado@technopolis-group.com">Email me</a></li>
+      <li><a href="https://orcid.org/0000-0001-6147-876X" target="_blank" rel="noopener">ORCID</a></li>
+      <li><a href="https://scholar.google.com/citations?user=ViUbnmUAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a></li>
+      <li><a href="https://www.linkedin.com/in/diogotmachado/" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/tgdtm" target="_blank" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+  <canvas id="map" aria-hidden="true"></canvas>
+  <div class="bracket" aria-hidden="true"></div>
+  <p class="hero-note">Papers cluster by topic in an embedding space. The <span class="dot" aria-hidden="true"></span>red ones sit far from every cluster: that distance is one way to read novelty.</p>
+</div>
+
+<div class="layout">
+  <nav class="sidemenu" aria-label="Sections">
+    <ol>
+      <li><a href="#featured">Featured</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#research">What I work on</a></li>
+      <li><a href="#assignments">Assignments</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#talks">Conferences</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="featured">
+      <h2>Featured</h2>
+      <article class="feature">
+        <div class="feature-text">
+          <p class="feature-kicker">Visual story, <i>Scientometrics</i> 2026</p>
+          <h3>The LLM agreed with the experts. Until it saw highly novel ideas.</h3>
+          <p>An LLM and human peer review judged the same 139 research proposals submitted to the Austrian Science Fund. They made the same call on six in ten. Where they disagreed, novelty decided: the more novel the proposal, the more likely humans funded it and the LLM passed it over.</p>
+          <div class="feature-stats">
+            <p><b>87 of 139</b><span>funding decisions matched</span></p>
+            <p><b>8.8&times;</b><span>higher odds, per novelty point, that humans funded a disputed proposal and the LLM did not</span></p>
+          </div>
+          <div class="feature-actions">
+            <a class="btn-primary" href="genai-novelty-bias/">Read the visual story</a>
+            <a class="btn-secondary" href="https://doi.org/10.1007/s11192-026-05792-x" target="_blank" rel="noopener">Read the paper<span class="visually-hidden"> (opens in a new tab)</span></a>
+          </div>
+        </div>
+        <figure class="feature-art">
+          <svg class="cohort" viewBox="0 0 317 225" role="img" aria-label="139 proposals: 25 funded by both, 26 funded by humans only, 26 funded by the LLM only, 62 rejected by both"><rect x="0" y="0" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="23" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="46" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="69" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="92" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="115" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="138" y="0" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="161" y="0" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="184" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="207" y="0" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="230" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="253" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="276" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="299" y="0" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="0" y="23" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="23" y="23" width="18" height="18" rx="2" fill="#D7352D"/><rect x="46" y="23" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="69" y="23" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="92" y="23" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="115" y="23" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="138" y="23" width="18" height="18" rx="2" fill="#D7352D"/><rect x="161" y="23" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="184" y="23" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="207" y="23" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="230" y="23" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="253" y="23" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="276" y="23" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="299" y="23" width="18" height="18" rx="2" fill="#D7352D"/><rect x="0" y="46" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="23" y="46" width="18" height="18" rx="2" fill="#D7352D"/><rect x="46" y="46" width="18" height="18" rx="2" fill="#D7352D"/><rect x="69" y="46" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="92" y="46" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="115" y="46" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="138" y="46" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="161" y="46" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="184" y="46" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="207" y="46" width="18" height="18" rx="2" fill="#D7352D"/><rect x="230" y="46" width="18" height="18" rx="2" fill="#D7352D"/><rect x="253" y="46" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="276" y="46" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="299" y="46" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="0" y="69" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="23" y="69" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="46" y="69" width="18" height="18" rx="2" fill="#D7352D"/><rect x="69" y="69" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="92" y="69" width="18" height="18" rx="2" fill="#D7352D"/><rect x="115" y="69" width="18" height="18" rx="2" fill="#D7352D"/><rect x="138" y="69" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="161" y="69" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="184" y="69" width="18" height="18" rx="2" fill="#D7352D"/><rect x="207" y="69" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="230" y="69" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="253" y="69" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="276" y="69" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="299" y="69" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="0" y="92" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="23" y="92" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="46" y="92" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="69" y="92" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="92" y="92" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="115" y="92" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="138" y="92" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="161" y="92" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="184" y="92" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="207" y="92" width="18" height="18" rx="2" fill="#D7352D"/><rect x="230" y="92" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="253" y="92" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="276" y="92" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="299" y="92" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="0" y="115" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="23" y="115" width="18" height="18" rx="2" fill="#D7352D"/><rect x="46" y="115" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="69" y="115" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="92" y="115" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="115" y="115" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="138" y="115" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="161" y="115" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="184" y="115" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="207" y="115" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="230" y="115" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="253" y="115" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="276" y="115" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="299" y="115" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="0" y="138" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="23" y="138" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="46" y="138" width="18" height="18" rx="2" fill="#D7352D"/><rect x="69" y="138" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="92" y="138" width="18" height="18" rx="2" fill="#D7352D"/><rect x="115" y="138" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="138" y="138" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="161" y="138" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="184" y="138" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="207" y="138" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="230" y="138" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="253" y="138" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="276" y="138" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="299" y="138" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="0" y="161" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="23" y="161" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="46" y="161" width="18" height="18" rx="2" fill="#D7352D"/><rect x="69" y="161" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="92" y="161" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="115" y="161" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="138" y="161" width="18" height="18" rx="2" fill="#D7352D"/><rect x="161" y="161" width="18" height="18" rx="2" fill="#D7352D"/><rect x="184" y="161" width="18" height="18" rx="2" fill="#D7352D"/><rect x="207" y="161" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="230" y="161" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="253" y="161" width="18" height="18" rx="2" fill="#D7352D"/><rect x="276" y="161" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="299" y="161" width="18" height="18" rx="2" fill="#D7352D"/><rect x="0" y="184" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="23" y="184" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="46" y="184" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="69" y="184" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="92" y="184" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="115" y="184" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="138" y="184" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="161" y="184" width="18" height="18" rx="2" fill="#D7352D"/><rect x="184" y="184" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="207" y="184" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="230" y="184" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="253" y="184" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="276" y="184" width="18" height="18" rx="2" fill="#6FA4C5"/><rect x="299" y="184" width="18" height="18" rx="2" fill="#D7352D"/><rect x="0" y="207" width="18" height="18" rx="2" fill="#D7352D"/><rect x="23" y="207" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="46" y="207" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="69" y="207" width="18" height="18" rx="2" fill="#D7352D"/><rect x="92" y="207" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="115" y="207" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="138" y="207" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="161" y="207" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="184" y="207" width="18" height="18" rx="2" fill="#FECD4D"/><rect x="207" y="207" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="230" y="207" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="253" y="207" width="18" height="18" rx="2" fill="#D9DEDC"/><rect x="276" y="207" width="18" height="18" rx="2" fill="#D9DEDC"/></svg>
+          <figcaption>
+            <span><i style="background:#D7352D"></i>Both fund (25)</span>
+            <span><i style="background:#FECD4D"></i>Humans fund, LLM doesn't (26)</span>
+            <span><i style="background:#6FA4C5"></i>LLM funds, humans don't (26)</span>
+            <span><i style="background:#D9DEDC"></i>Both reject (62)</span>
+          </figcaption>
+        </figure>
+      </article>
+    </section>
+
+    <section id="about">
+      <h2>About</h2>
+      <div class="about">
+        <figure class="portrait"><img src="photo.jpg" width="720" height="720" alt="Diogo Machado"></figure>
+      <div class="body">
+        <p class="lead">I've spent more than a decade between policy consulting, think tanks and academia, turning large-scale data on publications, patents and firms into evidence that decision makers can use.</p>
+        <p>At Technopolis Group I lead the Data Science Unit, a team whose backgrounds run from economics, computer science and engineering to astrophysics, psychology, political science and biotechnology, working for public clients such as the European Commission, the OECD and national research funders. My own research is in the economics of science and metascience: estimating the causal effects of funding programmes, measuring their impact inside and outside science, and understanding the factors that shape what science gets done and what it achieves. I work where econometrics, scientometrics and language models meet.</p>
+        <p>Before Technopolis I was an economist in the OECD's Science and Technology Policy division, a research associate at INSEAD, and started at Bruegel in Brussels working on European science and innovation policy. I was a Fulbright-Schuman visiting scholar at UC Berkeley in 2023.</p>
+      </div>
+      </div>
+    </section>
+
+    <section id="research">
+      <h2>What I work on</h2>
+      <div class="themes">
+        <div class="theme">
+          <h3>Evaluating research funding</h3>
+          <p>Impact and process evaluations of funding programmes, with designs that get closer to cause and effect: lotteries, natural experiments, and comparisons with applicants who just missed out.</p>
+        </div>
+        <div class="theme">
+          <h3>Novelty, risk and language models</h3>
+          <p>Using the geometry of LLM embeddings to understand originality in research, and testing whether generative AI reviewers are biased against unconventional proposals.</p>
+        </div>
+        <div class="theme">
+          <h3>Linked data on science and innovation</h3>
+          <p>Pipelines that connect publications, grants, patents and clinical trials at scale, so funding can be traced through to its outputs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="assignments">
+      <h2>Science and technology policy assignments</h2>
+      <div class="body">
+        <p class="intro">A selection of evaluations and data projects I have led or contributed to at Technopolis Group, with my role on each.</p>
+        <h3 class="period">2026</h3>
+        <ul class="assign">
+          <li><span class="t">Review of New Zealand's investigator-led discovery research</span><span class="m">Royal Society Te Apārangi (Royal Society of New Zealand)</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">Evaluation of the review and decision-making procedure of the Specialised Research Groups Programme</span><span class="m">Austrian Science Fund (FWF)</span><span class="role">Quality Assurance Director</span></li>
+          <li><span class="t">Assessment of research and innovation ecosystem for EU due diligence</span><span class="m">European Commission, DG RTD</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">Socio-economic evaluation of Norwegian participation in EU Research Framework Programmes</span><span class="m">Norwegian Ministry of Education</span><span class="role">Data Science Lead</span></li>
+        </ul>
+        <h3 class="period">2025</h3>
+        <ul class="assign">
+          <li><span class="t">Evaluation of the 1000 Ideas Programme</span><span class="m">Austrian Science Fund (FWF)</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">LLM-based tool for automated Technology Readiness Level assessment</span><span class="m">Agentur für Innovation in der Cybersicherheit, Germany</span><span class="role">Quality Assurance Director</span></li>
+          <li><span class="t">AI-based horizon-scanning tool for medical devices</span><span class="m">HADEA</span><span class="role">Quality Assurance Director</span></li>
+        </ul>
+        <h3 class="period">2024</h3>
+        <ul class="assign">
+          <li><span class="t">Process and impact evaluation of the Cross Research Council Responsive Mode Pilot Scheme</span><span class="m">UKRI</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">Impact evaluation of UK participation in EU Horizon 2020</span><span class="m">DSIT and UKRI</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">External evaluation of the University of Luxembourg</span><span class="m">MESR Luxembourg</span><span class="role">Coordinator, scientometric assessment</span></li>
+          <li><span class="t">Altmetrics data and analysis framework for research impact assessment</span><span class="m">Research Council of Norway</span><span class="role">Project Manager</span></li>
+          <li><span class="t">Scientometric benchmarking of Diamond Light Source</span><span class="m">Diamond Light Source</span><span class="role">Project Manager</span></li>
+          <li><span class="t">Impact assessment of FCT's international partnerships with Carnegie Mellon University, MIT and UT Austin</span><span class="m">FCT, Portugal</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">Impact assessment of innovation pathways within COST Actions networks</span><span class="m">COST Association</span><span class="role">Coordinator, generative AI analysis</span></li>
+          <li><span class="t">Criteria and indicators for identifying key enabling technologies in Austria</span><span class="m">FFG</span><span class="role">Data Science Lead</span></li>
+        </ul>
+        <h3 class="period">2022 to 2023</h3>
+        <ul class="assign">
+          <li><span class="t">Indicators for the People, Culture and Environment component of REF 2029</span><span class="m">Research England</span><span class="role">Coordinator, large-scale generative AI analysis</span></li>
+          <li><span class="t">Benefits and impacts of associating third countries to EU research programmes</span><span class="m">European Commission, DG RTD</span><span class="role">Coordinator</span></li>
+          <li><span class="t">Evaluation of the Emerging Fields Programme</span><span class="m">Austrian Science Fund (FWF)</span><span class="role">Data Science Lead, bibliometric assessment</span></li>
+          <li><span class="t">Implementation and enhancement of the European Research Area Monitoring Mechanism 2024–2025</span><span class="m">European Commission, DG RTD</span><span class="role">Coordinator, generative AI analysis</span></li>
+          <li><span class="t">Technical assistance for managing the Smart Specialisation Community of Practice</span><span class="m">European Commission, DG REGIO</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">Evaluation of the INTER Programme</span><span class="m">Luxembourg National Research Fund (FNR)</span><span class="role">Data Science Lead, bibliometric review</span></li>
+        </ul>
+        <h3 class="period">2019 to 2021</h3>
+        <ul class="assign">
+          <li><span class="t">Evaluation of the Strategic Priorities Fund, the Fund for International Collaboration and the Next Generation Services Programme</span><span class="m">UKRI</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">Evaluation of EPSRC Fellowship Programmes</span><span class="m">EPSRC</span><span class="role">Data Science Lead, cost-benefit analysis</span></li>
+          <li><span class="t">Evaluation of the Senior Research Fellowship Scheme</span><span class="m">Leverhulme Trust</span><span class="role">Data Science Lead, bibliometric assessment</span></li>
+          <li><span class="t">Evaluation of the Diamond Light Source research infrastructure</span><span class="m">Diamond Light Source, UK</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">Methodology to assess the societal impact of research</span><span class="m">Research Council of Norway</span><span class="role">Data Science Lead</span></li>
+          <li><span class="t">Strategic advice for the National Research Strategy</span><span class="m">Qatar National Research Fund (QNRF)</span><span class="role">Lead, quantitative monitoring scoreboard</span></li>
+          <li><span class="t">Data gathering on Swiss and Israeli participation in Horizon 2020</span><span class="m">European Commission, DG RTD</span><span class="role">Data Science Lead</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="publications">
+      <h2>Publications</h2>
+      <div class="body">
+        <h3 class="group">Peer-reviewed articles</h3>
+        <ul class="works">
+          <li><span class="yr">2026</span><div><a class="t" href="https://doi.org/10.1007/s11192-026-05792-x" target="_blank" rel="noopener">Generative AI bias against scientific novelty: a cautionary tale from a small-sample evaluation of research proposals<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">D. Machado. Scientometrics, 1–19. <a class="src" href="https://doi.org/10.1007/s11192-026-05792-x" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a> <a class="src" href="genai-novelty-bias/">Visual story</a></span></div></li>
+          <li><span class="yr">2025</span><div><a class="t" href="https://doi.org/10.22163/fteval.2025.710" target="_blank" rel="noopener">Inside the funding process: using generative AI to assess reviewers' criteria prioritisation in multi-stage application assessments<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">P. Kolarz and D. Machado. fteval Journal for Research and Technology Policy Evaluation, 57, e18, 1–25. <a class="src" href="https://doi.org/10.22163/fteval.2025.710" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a></span></div></li>
+        </ul>
+        <h3 class="group">Science policy publications</h3>
+        <ul class="works">
+          <li><span class="yr">2026</span><div><a class="t" href="https://www.regjeringen.no/no/dokumenter/impact-evaluation-of-norways-participation-in-eu-framework-programmes-for-research-and-innovation/id3167360/" target="_blank" rel="noopener">Impact evaluation of Norway's participation in EU Framework Programmes for Research and Innovation<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">M. Tofteng, T. Åström, E.C. Bjøru, E. Arnold, S.E. Berggren, C. Palm and D. Machado. Samfunnsøkonomisk Analyse and Technopolis Group. <a class="src" href="https://www.regjeringen.no/no/dokumenter/impact-evaluation-of-norways-participation-in-eu-framework-programmes-for-research-and-innovation/id3167360/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">Report page</a></span></div></li>
+          <li><span class="yr">2026</span><div><a class="t" href="https://doi.org/10.5281/zenodo.20302589" target="_blank" rel="noopener">Evaluation of the Austrian Science Fund (FWF) 1000 Ideas Programme<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">A. Vingre, D. Machado, F. Frantz, R. Martin, L. Sutinen and E. Arnold. Zenodo. <a class="src" href="https://doi.org/10.5281/zenodo.20302589" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a></span></div></li>
+          <li><span class="yr">2025</span><div><a class="t" href="https://technopolis-group.com/?p=57221" target="_blank" rel="noopener">Evaluation and impact analysis study of the international partnerships of FCT with Carnegie Mellon University, MIT and the University of Texas at Austin<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">A. Almeida, A.V. Bento, A.M. Lopes, C. Moreno and D. Machado. Technopolis Group. <a class="src" href="https://technopolis-group.com/?p=57221" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">Report page</a></span></div></li>
+          <li><span class="yr">2024</span><div><a class="t" href="https://cost.eu/uploads/2025/01/COST-Impact-Assessment-Innovation-112024.pdf" target="_blank" rel="noopener">Impact assessment study on innovation in COST Actions: final report<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">J. Biela, M. Stalla, L. Rabe, D. Machado, G. Evers and S. Ansems. Technopolis Group. <a class="src" href="https://cost.eu/uploads/2025/01/COST-Impact-Assessment-Innovation-112024.pdf" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">PDF</a></span></div></li>
+          <li><span class="yr">2024</span><div><a class="t" href="https://doi.org/10.5281/zenodo.13911479" target="_blank" rel="noopener">Accompanying process evaluation of FWF's Emerging Fields Programme<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">P. Kolarz, A. Vingre, D. Machado, L. Sutinen, T. Dudenbostel and E. Arnold. Zenodo. <a class="src" href="https://doi.org/10.5281/zenodo.13911479" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a></span></div></li>
+          <li><span class="yr">2021</span><div><a class="t" href="https://technopolis-group.com/wp-content/uploads/2024/09/Measuring-impact-of-RCN-research-June-2021.pdf" target="_blank" rel="noopener">Study to establish a methodology to assess the societal impact of research and research-based innovation<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">C. Rosemberg, D. Machado et al. Technopolis Group, for the Research Council of Norway. <a class="src" href="https://technopolis-group.com/wp-content/uploads/2024/09/Measuring-impact-of-RCN-research-June-2021.pdf" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">PDF</a></span></div></li>
+          <li><span class="yr">2021</span><div><a class="t" href="https://doi.org/10.1787/675cbef6-en" target="_blank" rel="noopener">Quantitative indicators for high-risk/high-reward research<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">D. Machado. OECD Science, Technology and Industry Working Papers, No. 2021/07, OECD Publishing, Paris. <a class="src" href="https://doi.org/10.1787/675cbef6-en" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a></span></div></li>
+          <li><span class="yr">2019</span><div><a class="t" href="https://doi.org/10.1787/6287ddb2-en" target="_blank" rel="noopener">Innovation policies for sustainable development: low-carbon energy and smart-city initiatives<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">D. Machado, Y. Qu and M. Cervantes. OECD Science, Technology and Industry Policy Papers, No. 80, OECD Publishing, Paris. <a class="src" href="https://doi.org/10.1787/6287ddb2-en" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a></span></div></li>
+          <li><span class="yr">2019</span><div><a class="t" href="https://doi.org/10.1787/6c9b7be4-en" target="_blank" rel="noopener">Supporting research for sustainable development<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">M. Borowiecki, D. Machado, C. Paunov and S. Planes-Satorra. OECD Science, Technology and Industry Policy Papers, No. 78, OECD Publishing, Paris. <a class="src" href="https://doi.org/10.1787/6c9b7be4-en" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a></span></div></li>
+        </ul>
+        <h3 class="group">Books and book chapters</h3>
+        <ul class="works">
+          <li><span class="yr">2021</span><div><a class="t" href="https://doi.org/10.1787/06913b3b-en" target="_blank" rel="noopener">Effective policies to foster high-risk/high-reward research<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">OECD. OECD Science, Technology and Industry Policy Papers, No. 112, OECD Publishing, Paris. <a class="src" href="https://doi.org/10.1787/06913b3b-en" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a></span></div></li>
+          <li><span class="yr">2020</span><div><a class="t" href="https://doi.org/10.1787/299731d2-en" target="_blank" rel="noopener">Broad-based innovation policy for all regions and cities<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">OECD. OECD Publishing, Paris. <a class="src" href="https://doi.org/10.1787/299731d2-en" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a></span></div></li>
+          <li><span class="yr">2020</span><div><a class="t" href="https://doi.org/10.5281/zenodo.4395520" target="_blank" rel="noopener">A study of the state of digital health innovation trends in the EU<span class="visually-hidden"> (opens in a new tab)</span></a><span class="m">G. Jeffrey and D. Machado. In Innovation, Sustainability, and the Future of Healthcare. Centre for the Governance of Change, IE Business School, Madrid. <a class="src" href="https://doi.org/10.5281/zenodo.4395520" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">DOI</a></span></div></li>
+          <li><span class="yr">2014</span><div><span class="t">Culture and development (Cultura e desenvolvimento): um guia para os decisores</span><span class="m">J. Tavares, D. Machado, L. Fonseca, M. Madaleno, J. Pereira, T. Lopes, B. Carvalho and D. Barry. Gabinete de Estratégia, Planeamento e Avaliação Culturais, Lisboa</span></div></li>
+        </ul>
+        <p class="more">The full record is on <a href="https://orcid.org/0000-0001-6147-876X">ORCID</a>.</p>
+      </div>
+    </section>
+
+    <section id="talks">
+      <h2>Conference presentations</h2>
+      <div class="body">
+        <ul class="works">
+          <li><span class="yr">2026</span><div><span class="t">30th International Conference on Science, Technology and Innovation Indicators (STI-ENID)</span><span class="m">Antwerp, Belgium</span></div></li>
+          <li><span class="yr">2026</span><div><span class="t">EU-SPRI Annual Conference 2026</span><span class="m">Sevilla, Spain</span></div></li>
+          <li><span class="yr">2025</span><div><span class="t">15th Global TechMining Conference (GTM2025)</span><span class="m">Atlanta, United States</span></div></li>
+          <li><span class="yr">2025</span><div><span class="t">10th Atlanta Conference on Science and Innovation Policy</span><span class="m">Atlanta, United States</span></div></li>
+          <li><span class="yr">2024</span><div><span class="t">REvaluation Conference 2024</span><span class="m">Vienna, Austria</span></div></li>
+          <li><span class="yr">2024</span><div><span class="t">LIS-Bibliometrics 2024</span><span class="m">Brighton, United Kingdom</span></div></li>
+          <li><span class="yr">2024</span><div><span class="t">Workshop on the Organisation, Economics, and Policy of Scientific Research</span><span class="m">Turin, Italy</span></div></li>
+          <li><span class="yr">2023</span><div><span class="t">DRUID23</span><span class="m">Lisbon, Portugal</span></div></li>
+          <li><span class="yr">2020</span><div><span class="t">OECD Global Science Forum workshop on effective policies to foster high-risk/high-reward research (keynote)</span><span class="m">Paris, France</span></div></li>
+        </ul>
+        <p class="more">I also teach a guest session on data science and AI in science policy for the University of Manchester's "Evaluation of Science and Innovation Policies" course (2024 to 2026).</p>
+      </div>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+      <ol class="timeline" reversed>
+        <li class="now"><span class="when">2019 to now</span><span class="what">Technopolis Group, Paris</span><span class="where">Partner and Head of the Data Science Unit since 2023; Senior Economist 2019 to 2021. I lead an international team building data science methods for policy evaluation, the economics of science and the science of science.</span></li>
+        <li class="now"><span class="when">2021 to now</span><span class="what">KU Leuven, Science of Science Chair</span><span class="where">Research Scholar, working on machine learning methods for scientific originality and novelty indicators. Fulbright-Schuman Scholar at UC Berkeley in autumn 2023.</span></li>
+        <li><span class="when">2017 to 2019</span><span class="what">OECD, Paris</span><span class="where">Economist and Policy Analyst, Science, Technology and Innovation Directorate. Mission-oriented innovation policy and transformational research funding.</span></li>
+        <li><span class="when">2015 to 2017</span><span class="what">INSEAD, Paris</span><span class="where">Research Associate, Department of Economics and Political Science. Economics of innovation and RCTs; visiting researcher at the University of Toronto, 2016 to 2017.</span></li>
+        <li><span class="when">2014 to 2015</span><span class="what">Bruegel, Brussels</span><span class="where">Research Assistant on innovation, digitisation and entrepreneurship in European economic policy.</span></li>
+        <li><span class="when">2010 to 2014</span><span class="what">ISEG and Nova SBE, Lisbon</span><span class="where">Student Research Assistant on culture and development, trust and social capital.</span></li>
+      </ol>
+    </section>
+
+    <section id="contact">
+      <h2>Get in touch</h2>
+      <div class="body contact">
+        <p class="lead">For evaluations, data projects or research collaborations, write to <a href="mailto:diogo.machado@technopolis-group.com">diogo.machado@technopolis-group.com</a>.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <p>© <span id="y">2026</span> Diogo Machado. Data Science Unit, <a href="https://technopolis-group.com/solutions/data-science/">Technopolis Group</a>.</p>
+</footer>
+
+<script>
+(function () {
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  /* ---- Side menu: highlight the section in view ---- */
+  var items = {};
+  document.querySelectorAll('.sidemenu a').forEach(function (a) { items[a.getAttribute('href').slice(1)] = a.parentElement; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          Object.keys(items).forEach(function (k) { items[k].classList.toggle('active', k === e.target.id); });
+        }
+      });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    document.querySelectorAll('main section').forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---- Hero map ---- */
+  var canvas = document.getElementById('map');
+  var ctx = canvas.getContext('2d');
+  var NOVEL = getComputedStyle(document.documentElement).getPropertyValue('--novel').trim() || '#D7352D';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var rnd = mulberry32(1983);
+  function gauss() { var u = 1 - rnd(), v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  // Clusters sit mostly on the right so the text on the left stays readable
+  var clusters = [
+    { x: .62, y: .26, s: .050, n: 110 },
+    { x: .80, y: .20, s: .045, n: 90 },
+    { x: .72, y: .52, s: .065, n: 150 },
+    { x: .90, y: .48, s: .040, n: 70 },
+    { x: .58, y: .76, s: .050, n: 100 },
+    { x: .84, y: .80, s: .055, n: 110 },
+    { x: .44, y: .14, s: .035, n: 50 }
+  ];
+  var pts = [];
+  clusters.forEach(function (cl) {
+    for (var i = 0; i < cl.n; i++) {
+      pts.push({ cx: cl.x, cy: cl.y, x: cl.x + gauss() * cl.s, y: cl.y + gauss() * cl.s * 0.9, r: 1 + rnd() * 1.6, a: .25 + rnd() * .45 });
+    }
+  });
+  var novel = [ { x: .69, y: .37 }, { x: .95, y: .10 }, { x: .50, y: .45 }, { x: .97, y: .66 }, { x: .71, y: .93 } ];
+  novel.forEach(function (p) {
+    var best = null, bd = 9;
+    clusters.forEach(function (cl) { var d = Math.hypot(cl.x - p.x, cl.y - p.y); if (d < bd) { bd = d; best = cl; } });
+    p.near = best;
+  });
+
+  var W, H;
+  function size() {
+    var r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function ease(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    var narrow = W < 860;
+    // On narrow screens the map spreads across the full width behind a lighter alpha
+    var sx = function (x) { return narrow ? (x - .38) / .62 * W : x * W; }, sy = function (y) { return y * H; };
+    var k = ease(Math.min(1, t / 0.7));
+    var fade = 1;
+    ctx.fillStyle = '#FFFFFF';
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      var x = p.cx + (p.x - p.cx) * k, y = p.cy + (p.y - p.cy) * k;
+      ctx.globalAlpha = p.a * k * fade;
+      ctx.beginPath(); ctx.arc(sx(x), sy(y), p.r, 0, 6.2832); ctx.fill();
+    }
+    var g = ease(Math.max(0, (t - 0.6) / 0.4));
+    if (g > 0) {
+      novel.forEach(function (p) {
+        var x = sx(p.x), y = sy(p.y);
+        ctx.globalAlpha = 0.7 * g * fade;
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.lineTo(x + (sx(p.near.x) - x) * g, y + (sy(p.near.y) - y) * g); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = g;
+        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = NOVEL; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+      });
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  var start = null, DUR = 2200;
+  function frame(ts) {
+    if (start === null) start = ts;
+    var t = Math.min(1, (ts - start) / DUR);
+    draw(t);
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  size();
+  if (reduce) { draw(1); } else { requestAnimationFrame(frame); }
+  var to;
+  window.addEventListener('resize', function () { clearTimeout(to); to = setTimeout(function () { size(); draw(1); }, 120); });
+})();
+</script>
+</body>
+</html>
